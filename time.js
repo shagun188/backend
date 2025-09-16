@@ -10,23 +10,16 @@ app.use(express.json());
 
 const JWT_SECRET = process.env.JWT_SECRET || "your_jwt_secret_key";
 
-// ----------------------
+
 // In-memory users
-// ----------------------
 const users = [
   { id: 1, username: "admin", passwordHash: bcrypt.hashSync("adminpass", 8), role: "admin" },
   { id: 2, username: "teacher1", passwordHash: bcrypt.hashSync("teachpass", 8), role: "teacher" },
   { id: 3, username: "student1", passwordHash: bcrypt.hashSync("studpass", 8), role: "student" },
 ];
 
-// ----------------------
-// Timetable meta & faculty mapping (from PDF)
-// ----------------------
 const teachers = ['MM','ARR','AT','PSA','NF','RR','MS','PS']; // faculty codes from PDF
-const vacTeacher = 'TeacherD'; // fallback for VAC
-
-// We'll use subject codes as they appear in the PDF
-// Mapping of code -> full name (optional)
+const vacTeacher = 'TeacherD'; // fallback for VAc
 const subjectNames = {
   'CST-010': 'Design and Analysis of Algorithms',
   'CST-011': 'Database Management System',
@@ -48,14 +41,14 @@ const subjectNames = {
   'AIP-102': 'Internship/Mini Project'
 };
 
-// Classes that match the PDF groups
+
 const classCodes = ['CSE-A', 'CSE-B', 'AIML'];
 
 // We'll use 9 slots per day (0..8) as explained to match Zero period + 1..8
 const periodsPerDay = 9;
 const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-// Faculty abbreviations from PDF mapped to readable names when possible
+// Faculty abbreviations 
 const facultyMap = {
   'MM': 'Mr. Mudit Mittal',
   'ARR': 'Mr. Abhishek Raj Ratha',
@@ -67,12 +60,11 @@ const facultyMap = {
   'PS': 'Mr. Prabhakar Semwal',
 };
 
-// ----------------------
-// Hard-coded timetable dataset (constructed from your PDF).
+
 // Each day's array has 9 entries: index 0 -> Zero Period, 1..8 -> periods 1..8
 // If an entry is missing in PDF, fill with 'LIBRARY' or 'Seminar' where indicated.
-// NOTE: This is a static mapping based on the PDF content you provided.
-// ----------------------
+
+
 const timetableTemplate = {
   'CSE-A': {
     Monday: [
@@ -82,12 +74,12 @@ const timetableTemplate = {
       { code: 'AHT-009', faculty: 'NF' },         // 3
       { code: 'CST-011', faculty: 'ARR' },        // 4
       { code: 'Lunch', faculty: null },           // 5 (Lunch)
-      { code: null, faculty: null },              // 6 (empty in PDF row)
+      { code: null, faculty: null },              // 6 
       { code: null, faculty: null },              // 7
       { code: null, faculty: null },              // 8
     ],
     Tuesday: [
-      { code: 'CSP-010', faculty: 'MM' }, // Zero -> G2 in PDF but faculty MM
+      { code: 'CSP-010', faculty: 'MM' }, 
       { code: 'CSP-013', faculty: 'NF' },
       { code: 'CST-019', faculty: 'PSA' },
       { code: 'CST-012', faculty: 'AT' },
@@ -193,7 +185,7 @@ const timetableTemplate = {
       { code: 'Seminar/MicroProject', faculty: null },
       { code: 'CST-013', faculty: 'AT' },
       { code: null, faculty: null },
-      { code: 'AHT-009', faculty: 'NF' }, // CSE-B Friday shows AHT-009 and CST-019 sometimes
+      { code: 'AHT-009', faculty: 'NF' }, 
       { code: 'Lunch', faculty: null },
       { code: 'CST-019', faculty: 'NF' },
       { code: null, faculty: null },
@@ -282,12 +274,11 @@ const timetableTemplate = {
   },
 };
 
-// ----------------------
 // Utility helpers
-// ----------------------
+
 function notifyTeachers(subjectCode, day, periodIndex) {
   // find teachers who are NOT the usual faculty for this subject
-  // (this matches earlier approach; you could invert logic to find teachers who *can* teach it)
+
   const available = teachers.filter(t => {
     // if facultyMap[t] is the usual teacher of this subject, exclude; but our subject->faculty mapping is in template already
     return true; // keep all teachers as "available" for simulation; selection below excludes the subject owner
@@ -363,9 +354,9 @@ function buildFinalTimetable() {
   return finalTT;
 }
 
-// ----------------------
+
 // Authentication & Authorization middleware
-// ----------------------
+
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -387,9 +378,7 @@ function authorizeRoles(...roles) {
   };
 }
 
-// ----------------------
 // Routes
-// ----------------------
 
 // Login
 app.post('/api/login', async (req, res) => {
@@ -431,9 +420,9 @@ app.post('/api/generate-timetable', authenticateToken, authorizeRoles('admin','t
   res.json(timetable);
 });
 
-// convenience GET for browser testing (optional)
+// convenience GET for browser testing 
 app.get('/', (req, res) => res.send('Timetable API - POST /api/generate-timetable to get timetable (protected)'));
 
-// ----------------------
+
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`✅ Server running on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
